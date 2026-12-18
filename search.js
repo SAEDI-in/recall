@@ -32,4 +32,21 @@ function findNotes(notes, query, filter, sort) {
       : (sort === 'Relevance' ? b.score - a.score : 0) || b.note.time - a.note.time,
   );
 }
-if (typeof module !== 'undefined') module.exports = { findNotes, tags, words };
+
+// Cards live on the source note, so deleting a note removes its cards too.
+const intervals = [1, 3, 7, 14, 30];
+function studyQueue(notes, now) {
+  return notes
+    .flatMap((note) => (note.cards || []).map((card) => ({ note, card })))
+    .filter(({ card }) => card.due <= now)
+    .sort((a, b) => a.card.due - b.card.due);
+}
+function schedule(card, remembered, now) {
+  const days = remembered ? intervals[card.level] : 0;
+  return {
+    ...card,
+    level: remembered ? Math.min(intervals.length - 1, card.level + 1) : 0,
+    due: now + days * 86400000,
+  };
+}
+if (typeof module !== 'undefined') module.exports = { findNotes, tags, words, schedule, studyQueue };

@@ -32,8 +32,8 @@
     </header>
     <main>
       <div class="intro">
-        <h1>Find it in your notes.</h1>
-        <p>Search Markdown and text files. Your notes stay in this browser.</p>
+        <h1>Find it. Remember it.</h1>
+        <p>Search your notes and practise with flashcards. Everything stays in this browser.</p>
         <div class="search row">
           <svg width="23" height="23" aria-hidden="true">
             <circle cx="10" cy="10" r="7" stroke="currentColor" fill="none" stroke-width="2" />
@@ -45,6 +45,10 @@
             placeholder="Search by phrase, title or #tag"
           /><kbd>/</kbd>
         </div>
+      </div>
+      <div class="row wrap revision">
+        <button class="primary" id="study">Study cards</button><span id="due"></span>
+        <small>Pick a note to add a card. Review it again in 1, 3, 7, 14 and 30 days.</small>
       </div>
       <div class="shelf">
         <nav class="stack" aria-label="Notebook filters">
@@ -80,8 +84,41 @@
         <button class="primary">Save note</button>
       </form>
     </dialog>
+    <dialog id="creator" aria-labelledby="createTitle">
+      <form class="stack" id="cardForm">
+        <div class="row">
+          <h2 id="createTitle">New study card</h2>
+          <button type="button" class="right ghost" id="closeCard">Cancel</button>
+        </div>
+        <small id="sourceTitle"></small>
+        <label
+          >Question<input
+            name="question"
+            maxlength="240"
+            required
+            placeholder="What do you want to remember?"
+        /></label>
+        <label>Answer<textarea name="answer" rows="6" maxlength="1500" required></textarea></label>
+        <small>Select text in your note before adding a card to use it as the answer.</small>
+        <button class="primary">Save card</button>
+      </form>
+    </dialog>
+    <dialog id="session" aria-labelledby="studyTitle">
+      <div class="stack">
+        <div class="row">
+          <h2 id="studyTitle">Study cards</h2>
+          <button class="right" id="leave">Close</button>
+        </div>
+        <section id="flash" aria-live="polite"></section>
+        <details id="collection">
+          <summary>Manage cards</summary>
+          <div id="deck"></div>
+        </details>
+      </div>
+    </dialog>
     <footer>
-      <span>Recall · SAEDI Labs</span><a href="https://github.com/SAEDI-in/recall">Contribute on GitHub ↗</a>
+      <span>Recall · <a href="https://saedi.in/labs">SAEDI Labs</a></span
+      ><a href="https://github.com/SAEDI-in/recall/issues">Find an issue on GitHub ↗</a>
     </footer>
     <div id="notice" role="status"></div>
     <script src="ui.js"></script>

@@ -25,3 +25,22 @@ test('snippets start near the first hit', () => {
   );
   assert.match(result.snippet, /hello/);
 });
+const { schedule, studyQueue } = require('../search.js');
+test('Remembered cards come back at increasing intervals and reset on retry', () => {
+  let card = { level: 0, due: 0 };
+  for (const days of [1, 3, 7, 14, 30, 30]) {
+    const { due } = card;
+    card = schedule(card, true, due);
+    assert.equal(card.due - due, days * 86400000);
+  }
+  assert.deepEqual(schedule(card, false, 100), { level: 0, due: 100 });
+});
+test('Older notes need no migration, cards retain their source and only due cards appear', () => {
+  const note = { cards: [{ due: 300 }, { due: 20 }, { due: 50 }] };
+  const queue = studyQueue([...notes, note], 50);
+  assert.deepEqual(
+    queue.map((x) => x.card.due),
+    [20, 50],
+  );
+  assert.equal(queue[0].note, note);
+});

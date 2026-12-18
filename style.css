@@ -178,3 +178,44 @@ mark {
     display: none;
   }
 }
+.revision {
+  margin: -5px 0 21px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.revision small {
+  font-weight: 400;
+}
+#flash {
+  padding: 24px;
+  background: var(--tint);
+  border-radius: 15px;
+}
+#flash h2 {
+  margin: 16px 0 24px;
+  font:
+    600 25px/1.32 Georgia,
+    serif;
+}
+#answer p {
+  white-space: pre-wrap;
+  margin-bottom: 20px;
+  max-height: 30vh;
+  overflow: auto;
+}
+#deck .row {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+#collection summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+@media (max-width: 480px) {
+  #flash {
+    padding: 16px;
+  }
+  dialog {
+    padding: 15px;
+  }
+}

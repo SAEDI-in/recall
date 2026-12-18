@@ -20,6 +20,10 @@ let notes = restore(
       'Reading list',
       'Graph traversal, recursion and data structures. Review breadth-first search before the next lab.\n\n#research',
     ],
+    [
+      'Graph traversal',
+      'Breadth-first search explores a graph one layer at a time. A queue keeps the earliest discovery first. Mark nodes as visited when adding them to avoid cycles. In an unweighted graph, the first path to a node is a shortest path.\n\n#algorithms #revision',
+    ],
     ['Weekend ideas', 'Build a small robot that follows a trail of paper arrows.\n\n#robotics'],
   ].map(([title, body], i) => ({
     title,
@@ -28,6 +32,23 @@ let notes = restore(
     star: !i,
     time: Date.now() - 86400000 * i,
     sample: true,
+    cards:
+      title === 'Graph traversal'
+        ? [
+            [
+              'Which data structure keeps breadth-first search in discovery order?',
+              'A queue. It removes the earliest enqueued node first.',
+            ],
+            [
+              'When should you mark a node as visited in BFS?',
+              'When you enqueue it, so two neighbours cannot add it twice.',
+            ],
+            [
+              'When does BFS give a shortest path?',
+              'When every edge has the same positive cost, such as an unweighted graph.',
+            ],
+          ].map(([question, answer]) => ({ question, answer, id: uid(), due: 0, level: 0 }))
+        : [],
   })),
 );
 let filter = 'All notes',
@@ -47,6 +68,7 @@ function date(n) {
   return new Date(n.time).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 function render() {
+  updateDue();
   const topics = [...new Set(notes.flatMap((n) => tags(n.body)))].sort();
   if (filter.startsWith('#') && !topics.includes(filter)) filter = 'All notes';
   const chip = (f) =>
@@ -104,7 +126,8 @@ function render() {
     current.body.trim().split(/\s+/).length +
     ' words</small><div id="body">' +
     highlight(current.body) +
-    '</div><div class="row"><button id="export">Download ↓</button><button class="right danger" id="delete">Delete</button></div>';
+    '</div><div class="row wrap"><button class="primary" id="addCard">＋ Add card</button><button id="export">Download ↓</button><button class="right danger" id="delete">Delete</button></div>';
+  $('#addCard').onclick = () => createCard(current);
   $('#star').onclick = () => {
     current.star = !current.star;
     persist();
@@ -112,7 +135,7 @@ function render() {
   $('#change').onclick = () => edit(current);
   $('#export').onclick = () => download(current.title.replace(/[^\p{L}\d ._-]/gu, '_') + '.md', current.body);
   $('#delete').onclick = () => {
-    if (confirm('Remove this note from your notebook?')) {
+    if (confirm('Delete this note and any cards attached to it?')) {
       notes = notes.filter((n) => n !== current);
       persist();
     }
@@ -141,7 +164,14 @@ $('#form').onsubmit = (event) => {
     title = f.title.value.trim(),
     body = f.body.value;
   if (!title || !body.trim()) return alert('Add a title and some text.');
-  const note = { id: editing?.id || uid(), star: editing?.star || false, title, body, time: Date.now() };
+  const note = {
+    cards: editing?.cards || [],
+    id: editing?.id || uid(),
+    star: editing?.star || false,
+    title,
+    body,
+    time: Date.now(),
+  };
   notes = [note, ...notes.filter((n) => n !== editing)];
   selected = note.id;
   $('#edit').close();
@@ -177,7 +207,7 @@ query.oninput = () => {
 };
 $('#sort').onchange = render;
 document.onkeydown = (event) => {
-  if (event.key === '/' && !$('#edit').open && document.activeElement !== query) {
+  if (event.key === '/' && !$('dialog[open]') && document.activeElement !== query) {
     event.preventDefault();
     query.focus();
   }
@@ -212,3 +242,107 @@ document.ondrop = (event) => {
   importNotes([...event.dataTransfer.files]);
 };
 render();
+
+function updateDue() {
+  const total = notes.reduce((sum, n) => sum + (n.cards?.length || 0), 0);
+  $('#due').textContent = studyQueue(notes, Date.now()).length + ' due · ' + total + ' total';
+}
+function createCard(note) {
+  const selection = window.getSelection();
+  const text =
+    selection && $('#body').contains(selection.anchorNode) && $('#body').contains(selection.focusNode)
+      ? selection.toString()
+      : '';
+  $('#sourceTitle').textContent = note.title;
+  const form = $('#cardForm');
+  form.reset();
+  const answer = (text || note.body).trim();
+  form.elements.answer.value = answer.length <= 1500 ? answer : '';
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    const question = form.elements.question.value.trim(),
+      answer = form.elements.answer.value.trim();
+    if (!question || !answer) return alert('Fill in both sides of the card.');
+    (note.cards ??= []).push({ id: uid(), question, answer, due: 0, level: 0 });
+    note.sample = false;
+    $('#creator').close();
+    persist();
+  };
+  $('#creator').showModal();
+}
+$('#closeCard').onclick = () => $('#creator').close();
+let queue;
+function showCard() {
+  const flash = $('#flash');
+  const all = notes.flatMap((note) => (note.cards || []).map((card) => ({ card, note })));
+  $('#collection').hidden = !all.length;
+  $('#deck').innerHTML = all
+    .map(
+      ({ card, note }, i) =>
+        '<div class="row"><div class="grow">' +
+        e(card.question) +
+        '<br><small>' +
+        e(note.title) +
+        ' · ' +
+        (card.due <= Date.now() ? 'Due now' : 'Next review ' + new Date(card.due).toLocaleString()) +
+        '</small></div><button data-remove="' +
+        i +
+        '" class="danger">Remove</button></div>',
+    )
+    .join('');
+  $('#deck').onclick = (event) => {
+    const entry = all[event.target.dataset.remove];
+    if (!entry || !confirm('Delete this card?')) return;
+    entry.note.cards = entry.note.cards.filter((c) => c !== entry.card);
+    queue = queue.filter((item) => item.card !== entry.card);
+    persist();
+    showCard();
+  };
+  if (!queue.length) {
+    flash.innerHTML = all.length
+      ? '<h2>All caught up.</h2><p>Next review ' +
+        new Date(Math.min(...all.map((x) => x.card.due))).toLocaleString() +
+        '</p>'
+      : '<h2>Make your first card</h2><p>Open a note, select an answer and choose Add card. Write a question to test yourself later.</p>';
+    return;
+  }
+  const { card, note } = queue[0];
+  flash.innerHTML =
+    '<div class="eyebrow">' +
+    queue.length +
+    ' left · ' +
+    (note.sample ? 'Sample · ' : '') +
+    e(note.title) +
+    '</div><h2>' +
+    e(card.question) +
+    '</h2><button id="reveal" class="primary">Show answer</button><div id="answer" hidden><p>' +
+    e(card.answer) +
+    '</p><div class="row wrap"><button id="again">Try again</button><button class="primary" id="got">Got it · ' +
+    intervals[card.level] +
+    (card.level ? ' days' : ' day') +
+    '</button></div></div>';
+  $('#reveal').onclick = () => {
+    $('#reveal').hidden = true;
+    $('#answer').hidden = false;
+    $('#again').focus();
+  };
+  function grade(remembered) {
+    Object.assign(card, schedule(card, remembered, Date.now()));
+    const item = queue.shift();
+    if (!remembered) queue.push(item);
+    persist();
+    showCard();
+    ($('#reveal') || $('#leave')).focus();
+  }
+  $('#again').onclick = () => grade(false);
+  $('#got').onclick = () => grade(true);
+}
+$('#study').onclick = () => {
+  queue = studyQueue(notes, Date.now());
+  $('#collection').open = false;
+  showCard();
+  $('#session').showModal();
+};
+$('#leave').onclick = () => $('#session').close();
+window.addEventListener('focus', updateDue);
+if (location.hash === '#study') $('#study').click();
