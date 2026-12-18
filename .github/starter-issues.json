@@ -1,0 +1,17 @@
+[
+  {
+    "title": "Add a helpful message when a search has no matches",
+    "body": "Print a single clear message if the search returns no results. Keep successful output unchanged. Test an empty folder, a missing term and a successful match.\n\nPlease share your approach before starting and include verification steps in your pull request.",
+    "label": "good first issue"
+  },
+  {
+    "title": "Keep the matched text visible in long lines",
+    "body": "The preview currently truncates after 180 characters. Centre it around the first match and mark truncated ends. Cover a match after character 200 and a short line.\n\nPlease share your approach before starting and include verification steps in your pull request.",
+    "label": "enhancement"
+  },
+  {
+    "title": "Support an optional file extension filter",
+    "body": "Add --ext md or --ext txt. Keep both formats by default. Test uppercase extensions and a nested folder. Document an example in the README.\n\nPlease share your approach before starting and include verification steps in your pull request.",
+    "label": "enhancement"
+  }
+]
