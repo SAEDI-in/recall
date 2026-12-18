@@ -2,7 +2,7 @@
 
 Find ideas across notes and Markdown files in your browser.
 
-**[Open Recall in your browser](https://saedi-in.github.io/recall/)** · [Find an issue](https://github.com/SAEDI-in/recall/issues)
+**[Open Recall in your browser](https://saedi.in/labs/recall/)** · [Find an issue](https://github.com/SAEDI-in/recall/issues)
 
 ![Recall browser interface](preview.png)
 
