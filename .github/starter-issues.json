@@ -1,17 +1,20 @@
 [
   {
-    "title": "Add a helpful message when a search has no matches",
-    "body": "Print a single clear message if the search returns no results. Keep successful output unchanged. Test an empty folder, a missing term and a successful match.\n\nPlease share your approach before starting and include verification steps in your pull request.",
-    "label": "good first issue"
+    "number": 1,
+    "previous": "Add a helpful message when a search has no matches",
+    "title": "Suggest related tags when a search has no matches",
+    "body": "Show up to three tags from the notebook under the empty state. Selecting one should clear the failed query, set the tag filter and focus the results. Test a notebook without tags too.\n\nTry the app at https://saedi-in.github.io/recall/. Please describe your approach before starting. Include verification steps and a screenshot for interface changes."
   },
   {
-    "title": "Keep the matched text visible in long lines",
-    "body": "The preview currently truncates after 180 characters. Centre it around the first match and mark truncated ends. Cover a match after character 200 and a short line.\n\nPlease share your approach before starting and include verification steps in your pull request.",
-    "label": "enhancement"
+    "number": 2,
+    "previous": "Keep the matched text visible in long lines",
+    "title": "Jump between matching lines in the note reader",
+    "body": "Add accessible previous and next match controls and a position indicator. Scroll only the reader and handle long notes, repeated matches and empty queries.\n\nTry the app at https://saedi-in.github.io/recall/. Please describe your approach before starting. Include verification steps and a screenshot for interface changes."
   },
   {
-    "title": "Support an optional file extension filter",
-    "body": "Add --ext md or --ext txt. Keep both formats by default. Test uppercase extensions and a nested folder. Document an example in the README.\n\nPlease share your approach before starting and include verification steps in your pull request.",
-    "label": "enhancement"
+    "number": 3,
+    "previous": "Support an optional file extension filter",
+    "title": "Add a file format filter to the library",
+    "body": "Let readers switch between Markdown, plain text and notes created in the app. Record the source at import and handle older local notes without a format field.\n\nTry the app at https://saedi-in.github.io/recall/. Please describe your approach before starting. Include verification steps and a screenshot for interface changes."
   }
 ]
