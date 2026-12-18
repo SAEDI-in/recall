@@ -184,7 +184,7 @@ $('#clearSamples').onclick = () => {
   notes = notes.filter((n) => !n.sample);
   persist();
 };
-$('nav').onclick = (event) => {
+$('nav.stack').onclick = (event) => {
   const button = event.target.closest('[data-filter]');
   if (button) {
     filter = button.dataset.filter;
